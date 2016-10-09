@@ -1,0 +1,23 @@
+Welcome to the execjson wiki!
+
+# Usage
+
+When you firstly check open app's URL, you'll a page like this.
+http://localhost:8000/app1
+
+Each button has following meaning:
+addjob:
+ add new job
+deljob:
+ del a job given by jobpos
+save:
+ save what you input to session db
+exportjson:
+ render what you input to JSON and download that
+execjson:
+ put what you input to the directory where do.sh will check
+load:
+ load exported JSON to web form
+clearcache:
+ clear all your input
+
