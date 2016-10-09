@@ -8,8 +8,10 @@ http://localhost:8000/app1
 Each button has following meaning:
 addjob:
  add new job
+
 deljob:
  del a job given by jobpos
+
 save:
  save what you input to session db
 exportjson:
