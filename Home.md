@@ -2,7 +2,8 @@ Welcome to the execjson wiki!
 
 # Usage
 
-When you firstly check open app's URL, you'll a page like this.
+When you firstly check app's URL, you'll see a page like this.
+
 http://localhost:8000/app1
 
 Each button has following meaning
