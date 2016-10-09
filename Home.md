@@ -27,3 +27,112 @@ load:
 clearcache:
  clear all your input
 ````
+
+
+You need fabric to execute sample jobs such as file transfer.
+To install fabric, please use
+````
+$ sudo pip install fabric
+or
+$ sudo yum install fabric # Centos7
+````
+
+# Adding your own job
+
+You can easily add a job to execjson.
+If you want to add your own service, please just add them to execjson with following procedure.
+
+As a sample, I will use diffs to add linux passwd reset job.
+You need to edit 4 files.
+
+## 1. add HTML
+
+file: template/app1/index.html
+
+### 1-1. add template div element
+````
++<div id="passwdresetostemplate" style="display:none">
++<div class="operation">
++passwd reset(OS):<b class=passwdresetosstart>[+]</b><input id="" type="text" name="name" value="passwdresetos" hidden>
++server:<input id="" type="text" name="server">
++username:<input id="" type="text" name="username">
++</div>
++</div>
+````
+
+There are several "passwdresetos" in this HTML.
+Please be careful not to mistype this, since that is the jobname which will be given to fabric directly.
+
+
+### 1-2. add to select/option
+````
+ operation:<select id="sortofop" name="sortofop" onchange="addjob()">
+...
++<option value="passwdresetos">passwd reset(OS)</option>
+...
+ </select>
+````
+
+
+## 2. add to django view
+
+file: app1/views.py
+
+2-1. (optional)deal with multiple operation
+````
++operationswithseveralops=['mkdir','filetransfer','editcron','editat',
++ 'passwdresetos'
++]
+````
+
+Since passwdresetos has one to multiple correspondense for job and operation, youshould add this to "operationswithseveralops".
+
+2-2. add to the definition for session consumption
+````
+def consumeoperationargs(jobname, duprp):
+...
+ + elif (jobname=="passwdresetos"):
+ +  return consume(duprp, ["server", "username"])
+...
+````
+
+You need this to deal with POST value to add to session db.
+All the form definition should be give to this line.
+
+## 3. add to batch
+
+file: batch/do.py
+
+````
++operationswithseveralops=['mkdir','filetransfer','editcron','editat',
++ 'passwdresetos'
++]
+````
+
+Since resetpasswdos is a job that uses 'server' as fabric env.host parameter, you can use generic_parse to parse given args.
+When generic_parse will be used, please add job name to operationswithseveralops.
+
+## 4. add to fabfile
+
+file: batch/fabfile
+
+````
++def passwdresetos(**js):
++ sudo("faillog -u %(username)s -r"  % js)
+````
+
+This lines should be simple fabric job.
+js contains all the form element given by HTML div.
+
+
+# Web Service
+You can also use JSON POST to start a job.
+- You could use this to implement nagios alert job which deal with serveral servers (such as load balancer and web server) to recover service.
+
+To start a job by JSON POST, firstly, create JSON with your browser, then POST that to /postjson
+
+Shell command should be like this:
+````
+$ curl -F putjson=@sample.json localhost:8000/app1/postjson
+````
+
