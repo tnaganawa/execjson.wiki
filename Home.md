@@ -136,3 +136,39 @@ Shell command should be like this:
 $ curl -F putjson=@sample.json localhost:8000/app1/postjson
 ````
 
+# Production deployment (using apache+mod_wsgi)
+
+~~~~
+- works on CentOS7
+
+(mod_wsgi install)
+# sudo yum -y install mod_wsgi
+
+(install)
+# cd /opt
+# git clone git@github.com:tnaganawa/execjson.git
+# cd /opt/execjson/web/mysite
+# sed -i 's!/var/tmp!/opt!g' ./app1/views.py ./batch/do.sh ./mysite/settings.py
+# ./manage.py syncdb
+# chown -R apache.apache /opt/execjson/tmp
+
+(add this at the last of /etc/httpd/conf/httpd.conf)
++# execjson WSGI
++Alias /static/ /opt/execjson/web/mysite/static/
++<Directory /opt/execjson/web/mysite>
++ Require all granted
++</Directory>
++WSGIScriptAlias / /opt/execjson/web/mysite/mysite/wsgi.py
++WSGIPythonPath /opt/execjson/web/mysite
++<Directory /opt/execjson/web/mysite/mysite>
++ <Files wsgi.py>
++  Require all granted
++ </Files>
++</Directory>
+
+(start httpd)
+# service httpd start
+
+(access this URL)
+http://localhost/app1
+~~~~
