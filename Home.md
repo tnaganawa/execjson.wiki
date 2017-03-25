@@ -149,8 +149,8 @@ $ curl -F putjson=@sample.json localhost:8000/app1/postjson
 # git clone git@github.com:tnaganawa/execjson.git
 # cd /opt/execjson/web/mysite
 # sed -i 's!/var/tmp!/opt!g' ./app1/views.py ./batch/do.sh ./mysite/settings.py
-# ./manage.py syncdb
-# chown -R apache.apache /opt/execjson/tmp
+# ./manage.py migrate
+# chown -R apache.apache /opt/execjson
 
 (add this at the last of /etc/httpd/conf/httpd.conf)
 +# execjson WSGI
@@ -171,4 +171,28 @@ $ curl -F putjson=@sample.json localhost:8000/app1/postjson
 
 (access this URL)
 http://localhost/app1
+~~~~
+
+## With Basic Auth
+~~~~
+(comment out this line at app1/view.py)
+ - return 'opsuser' # for test purpose
+
+(create htpasswd)
+# htpasswd -c -b /etc/httpd/conf/.htpasswd opsuser opsuser
+# htpasswd -b /etc/httpd/conf/.htpasswd appluser appluser
+
+(add this at the last of /etc/httpd/conf/httpd.conf)
+Alias /static/ /opt/execjson/web/mysite/static/
+<Directory "/">
+AuthUserFile /etc/httpd/conf/.htpasswd
+AuthGroupFile /dev/null
+AuthName "execjson"
+AuthType Basic
+Require valid-user
+</Directory>
+WSGIScriptAlias / /opt/execjson/web/mysite/mysite/wsgi.py
+WSGIPythonPath /opt/execjson/web/mysite
+
+Then access http://localhost/app1 with opsuser and appluser, and only the 'opsuser' should see 'exec json' button.
 ~~~~
