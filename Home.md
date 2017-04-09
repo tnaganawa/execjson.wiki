@@ -78,7 +78,7 @@ Please be careful not to mistype this, since that is the jobname which will be g
 
 file: app1/views.py
 
-2-1. (optional)deal with multiple operation
+### 2-1. (optional)deal with multiple operation
 ````
 +operationswithseveralops=['mkdir','filetransfer','editcron','editat',
 + 'passwdresetos'
@@ -87,7 +87,7 @@ file: app1/views.py
 
 Since passwdresetos has one to multiple correspondense for job and operation, youshould add this to "operationswithseveralops".
 
-2-2. add to the definition for session consumption
+### 2-2. add to the definition for session consumption
 ````
 def consumeoperationargs(jobname, duprp):
 ...
@@ -254,3 +254,44 @@ ProxyPassReverse / http://127.0.0.1:8000/
 
 On centos7, you might have to disable SELinux (apache can't connect another localhost port ..)
 ~~~~
+
+# Enable elasticseach & kibana
+
+If elasticsearch and kibana are working on execjson node, do.py will automatically upload the job results to ES, and you could search job results by kibana.
+
+
+To use this feature, please try this procedure (tested on Centos7)
+
+````
+(Install docker)
+$ sudo yum install docker
+
+
+(Start elasticsearch)
+$ sudo docker run -p 9200:9200 elasticsearch
+
+check if curl returns correct response:
+$ curl 127.0.0.1:9200
+ -> "You Know, for Search"
+
+
+(Start kibana)
+$ sudo docker run -p 5601:5601 -e "ELASTICSEARCH_URL=http://(elasticsearch-ip):9200" kibana
+- you might have to configure firewalld: add 'TCP/9200' to 'public'
+
+Then check this URL after you execute at least 1 job by execjson:
+http://localhost:5601
+
+Finally, you will see some jobs at 'Discover' tab
+
+
+Note:
+If your timezone is different from docker image's one,
+you might have to adjust timepicker at kibana (might be future time ..)
+
+
+[Debug commands]
+- To see if ES is working:
+ - curl -XPUT -d '{}' http://127.0.0.1:9200/xxx/yyy/1
+- kibana: dev-tool will show if jsons are already there
+````
