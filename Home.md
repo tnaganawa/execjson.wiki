@@ -153,21 +153,54 @@ $ curl -F putjson=@sample.json localhost:8000/app1/postjson
 # chown -R apache.apache /opt/execjson
 
 (add this at the last of /etc/httpd/conf/httpd.conf)
-+# execjson WSGI
-+Alias /static/ /opt/execjson/web/mysite/static/
-+<Directory /opt/execjson/web/mysite>
-+ Require all granted
-+</Directory>
-+WSGIScriptAlias / /opt/execjson/web/mysite/mysite/wsgi.py
-+WSGIPythonPath /opt/execjson/web/mysite
-+<Directory /opt/execjson/web/mysite/mysite>
-+ <Files wsgi.py>
-+  Require all granted
-+ </Files>
-+</Directory>
+///
+###
+# begin: execjson defs
+###
+##
+# logdir defs
+##
+Alias /execjson/ /var/www/html/execjson/
+<Location "/execjson">
+ AuthUserFile /etc/httpd/conf/.htpasswd
+ AuthGroupFile /dev/null
+ AuthName "Basic Auth"
+ AuthType Basic
+ Require valid-user
+</Location>
+##
+# logdir for each user: might be auto-generated
+##
+<Location "/execjson/user1">
+ Require user user1
+</Location>
+<Location "/execjson/user2">
+ Require user user2
+</Location>
+##
+# execjson WSGI defs
+##
+Alias /static/ /opt/execjson/web/mysite/static/
+<Directory /opt/execjson/web/mysite>
+ Require all granted
+</Directory>
+WSGIScriptAlias / /opt/execjson/web/mysite/mysite/wsgi.py
+WSGIPythonPath /opt/execjson/web/mysite
+<Directory /opt/execjson/web/mysite/mysite>
+ <Files wsgi.py>
+  Require all granted
+ </Files>
+</Directory>
+###
+# end: execjson defs
+###
+///
 
 (start httpd)
 # service httpd start
+
+(diable SELinux, currently)
+# setenforce 0 # can't write to sqlite under /opt/execjson
 
 (access this URL)
 http://localhost/app1
