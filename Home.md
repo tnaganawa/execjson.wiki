@@ -127,7 +127,7 @@ js contains all the form element given by HTML div.
 
 # Web Service
 You can also use JSON POST to start a job.
-- You could use this to implement nagios alert job which deal with serveral servers (such as load balancer and web server) to recover service.
+- You could use this to implement nagios alert job which deal with several servers (such as load balancer and web server) to recover service.
 
 To start a job by JSON POST, firstly, create JSON with your browser, then POST that to /postjson
 
