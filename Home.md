@@ -8,14 +8,10 @@ When you firstly check app's URL,
 
 you'll see a page like this.
 
-![toppage](https://github.com/aaabbb200909/execjson/wiki/toppage.png)
+![toppage](https://github.com/aaabbb200909/execjson/wiki/images/toppage.png)
 
 Each button has following meaning
 ````
-addjob:
- add new job
-deljob:
- del a job given by jobpos
 save:
  save what you input to session db
 exportjson:
