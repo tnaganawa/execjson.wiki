@@ -33,6 +33,46 @@ or
 $ sudo yum install fabric # Centos7
 ````
 
+# Usecases
+
+execjson has three usecases.
+1. export & import (no authentication)
+2. export & import (with authentication, Dev/Ops)
+3. Simple ITIL workflow (with authentication, Dev/approver/Ops)
+
+## export & import (no authentication)
+
+When default setting is used, execjson shows all the users 'export' and 'exec' button.
+Every users will execute all the jobs.
+
+This configuration might be used in an environment every developer has all the access to production servers.
+
+
+## export & import (with authentication, Dev/Ops)
+
+When configured with HTTP basic authentication and with authorization enabled at execjson,  
+execjson will show most of users 'export' button only.
+
+when you want to execute jobs created by execjson, you have to add username to mysite.settings.role_opsusers.
+
+This configuration will be used in typical ITIL environment, where limited number of operators have an access to the production, and most of engineers will submit Service Request through ITIL Helpdesk.
+
+- This is the most typical usecase execjson would be deployed
+
+
+## Simple ITIL workflow (with authentication, Dev/approver/Ops)
+
+This configuration will add the workflow feature to the above usecase.
+
+When you login as a normal user, you will just do 'dbsave' after you finished writing down your Service Request.
+
+After that, your manager will check your Service Request and approve this SR if it were ok.
+ - for that purpose, web form for manager has 'dbload' and 'dbapprove' button
+
+After that, operators will 'dbload' the SR which is already approved (they can't load that if it were not approved) and will execute that SR.
+
+This configuration will be used when typical users can't touch production environment, and they need some ITIL-like features.
+
 # Adding your own job
 
 You can easily add a job to execjson.
@@ -202,54 +242,6 @@ WSGIPythonPath /opt/execjson/web/mysite
 http://localhost/app1
 ~~~~
 
-## With Basic Auth
-~~~~
-(comment out this line at app1/view.py)
- - return 'opsuser' # for test purpose
-
-(create htpasswd)
-# htpasswd -c -b /etc/httpd/conf/.htpasswd opsuser opsuser
-# htpasswd -b /etc/httpd/conf/.htpasswd appluser appluser
-
-(add this at the last of /etc/httpd/conf/httpd.conf)
-Alias /static/ /opt/execjson/web/mysite/static/
-<Directory "/">
-AuthUserFile /etc/httpd/conf/.htpasswd
-AuthGroupFile /dev/null
-AuthName "execjson"
-AuthType Basic
-Require valid-user
-</Directory>
-WSGIScriptAlias / /opt/execjson/web/mysite/mysite/wsgi.py
-WSGIPythonPath /opt/execjson/web/mysite
-
-Then access http://localhost/app1 with opsuser and appluser, and only the 'opsuser' should see 'exec json' button.
-~~~~
-
-## Reverse Proxy setting with Basic Auth
-~~~~
-###
-# proxy setting for execjson
-###
-<Location "/">
- AuthUserFile /etc/httpd/conf/.htpasswd
- AuthGroupFile /dev/null
- AuthName "Basic Auth"
- AuthType Basic
- Require valid-user
-
- RewriteEngine On
- RewriteCond %{LA-U:REMOTE_USER} (.+)
- RewriteRule . - [E=RU:%1,NS]
- RequestHeader add X-Forwarded-User %{RU}e
-</Location>
-
-ProxyRequests Off
-ProxyPass / http://127.0.0.1:8000/
-ProxyPassReverse / http://127.0.0.1:8000/
-
-On centos7, you might have to disable SELinux (apache can't connect another localhost port ..)
-~~~~
 
 # Enable elasticseach & kibana
 
