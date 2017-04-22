@@ -291,3 +291,65 @@ you might have to adjust timepicker at kibana (might be future time ..)
  - curl -XPUT -d '{}' http://127.0.0.1:9200/xxx/yyy/1
 - kibana: dev-tool will show if jsons are already there
 ````
+
+
+# fluentd: split log sample
+
+By default, execjson will output job log to each user's directory, which might have authorization control based on apache httpd.conf.  
+You can also add some other system logs to this directory.  
+
+
+As a sample, I'll add fluentd config file to split apache log into pieces and serve them to each user's directory.
+````
+###
+## split log file sample:
+###
+
+# read apache logs continuously and tags local.apache.access
+<source>
+ @type tail
+ format apache
+ path /var/log/httpd/access_log
+ tag local.apache.access
+</source>
+
+###
+# begin: user specific log output
+#  - might be auto generated
+###
+<match local.apache.access>
+ @type copy
+ <store>
+  @type relabel
+  @label local.apache.access.user1
+ </store>
+ <store>
+  @type relabel
+  @label local.apache.access.user2
+ </store>
+</match>
+
+<label local.apache.access.user1>
+ <filter local.apache.access>
+  @type grep
+  regexp1 user user1
+ </filter>
+ <match local.apache.access>
+  @type file
+  path /var/www/html/execjson/user1/access_log
+ </match>
+</label>
+<label local.apache.access.user2>
+ <filter local.apache.access>
+  @type grep
+  regexp1 user user2
+ </filter>
+ <match local.apache.access>
+  @type file
+  path /var/www/html/execjson/user2/access_log
+ </match>
+</label>
+###
+# end: user specific log output
+###
+````
