@@ -184,7 +184,6 @@ $ curl -F putjson=@sample.json localhost:8000/app1/postjson
 # cd /opt
 # git clone git@github.com:tnaganawa/execjson.git
 # cd /opt/execjson/web/mysite
-# sed -i 's!/var/tmp!/opt!g' ./app1/views.py ./batch/do.sh ./mysite/settings.py
 # ./manage.py migrate
 # chown -R apache.apache /opt/execjson
 
