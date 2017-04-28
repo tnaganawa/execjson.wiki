@@ -234,8 +234,9 @@ WSGIPythonPath /opt/execjson/web/mysite
 (start httpd)
 # service httpd start
 
-(diable SELinux, currently)
-# setenforce 0 # can't write to sqlite under /opt/execjson
+(set SELinux context)
+# semanage fcontext -a -t httpd_sys_rw_content_t "/opt/execjson(/.*)?"
+# restorecon -R /opt/execjson
 
 (access this URL)
 http://localhost/app1
