@@ -17,15 +17,21 @@ save:
 exportjson:
  render what you input to JSON and download that
 execjson:
- put what you input to the directory where do.sh will check
+ execute your input
 load:
  load exported JSON to web form
 clearcache:
  clear all your input
 ````
 
+For detailed UI explanation, please check these youtube videos.  
+- basic features  
+https://youtu.be/SSBMX4cXXoU
+- advanced features  
+https://youtu.be/yNuDaqEno4k
 
-You need fabric to execute sample jobs such as file transfer.
+Notes:  
+You need to install fabric to execute some of sample jobs, such as file transfer.  
 To install fabric, please use
 ````
 $ sudo pip install fabric
