@@ -272,6 +272,8 @@ $ curl 127.0.0.1:9200
 (Start kibana)
 $ sudo docker run -p 5601:5601 -e "ELASTICSEARCH_URL=http://(elasticsearch-ip):9200" kibana
 - you might have to configure firewalld: add 'TCP/9200' to 'public'
+  $ sudo firewall-cmd --list-ports --zone=public
+  $ sudo firewall-cmd --zone=public --add-port=9200/tcp
 
 Then check this URL after you execute at least 1 job by execjson:
 http://localhost:5601
