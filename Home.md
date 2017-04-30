@@ -81,67 +81,40 @@ This configuration will be used when typical users can't touch production enviro
 
 # Adding your own job
 
-You can easily add a job to execjson.
-If you want to add your own service, please just add them to execjson with following procedure.
+You can easily add a job to execjson.  
+If you want to add your own service, please just add them to execjson with following procedure.  
 
-As a sample, I will use diffs to add linux passwd reset job.
-You need to edit 4 files.
+As a sample, I will use diffs to add linux passwd reset job.  
+You need to edit 3 files.  
 
-## 1. add HTML
+## 1. add a job to HTML and django view
 
-file: template/app1/index.html
+file: app1/settings.py
 
-### 1-1. add template div element
+### 1-1. add job definition
 ````
-+<div id="passwdresetostemplate" style="display:none">
-+<div class="operation">
-+passwd reset(OS):<b class=passwdresetosstart>[+]</b><input id="" type="text" name="name" value="passwdresetos" hidden>
-+server:<input id="" type="text" name="server">
-+username:<input id="" type="text" name="username">
-+</div>
-+</div>
-````
-
-There are several "passwdresetos" in this HTML.
-Please be careful not to mistype this, since that is the jobname which will be given to fabric directly.
-
-
-### 1-2. add to select/option
-````
- operation:<select id="sortofop" name="sortofop" onchange="addjob()">
-...
-+<option value="passwdresetos">passwd reset(OS)</option>
-...
- </select>
+jobs=[
+(snip)
++ {'jobname': _("passwdresetos"),
++  "args": [_("server"), _("username")]
++ },
+(snip)
+]
 ````
 
+You can add a job when you add an element to jobs in app1/settings.py. ( _() is needed if you use i18n)  
+If you want to use more advanced HTML feature (such as embedded SVG), please check [[procedure to use HTML template]].
 
-## 2. add to django view
-
-file: app1/views.py
-
-### 2-1. (optional)deal with multiple operation
+### 1-2. (optional)deal with multiple operation
 ````
-+operationswithseveralops=['mkdir','filetransfer','editcron','editat',
+operationswithseveralops=['mkdir','filetransfer','editcron','editat',
 + 'passwdresetos'
-+]
+]
 ````
 
-Since passwdresetos has one to multiple correspondense for job and operation, youshould add this to "operationswithseveralops".
+Since passwdresetos has one to multiple correspondense for job and operation, you should add this to "operationswithseveralops".
 
-### 2-2. add to the definition for session consumption
-````
-def consumeoperationargs(jobname, duprp):
-...
- + elif (jobname=="passwdresetos"):
- +  return consume(duprp, ["server", "username"])
-...
-````
-
-You need this to deal with POST value to add to session db.
-All the form definition should be give to this line.
-
-## 3. add to batch
+## 2. add to batch
 
 file: batch/do.py
 
@@ -154,7 +127,7 @@ file: batch/do.py
 Since resetpasswdos is a job that uses 'server' as fabric env.host parameter, you can use generic_parse to parse given args.
 When generic_parse will be used, please add job name to operationswithseveralops.
 
-## 4. add to fabfile
+## 3. add to fabfile
 
 file: batch/fabfile
 
